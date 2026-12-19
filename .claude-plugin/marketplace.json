@@ -1,11 +1,34 @@
 {
   "$schema": "https://anthropic.com/claude-code/marketplace.schema.json",
   "name": "optimal-browser",
-  "description": "Browser-layer harness for AI agents — declarative backend metadata + context-aware routing across native Safari, Chromium (Puppeteer), and Playwright. Pick the right browser for the job, instead of forcing one tool to do everything.",
+  "description": "One entry point for browser automation by AI agents: agent-browser (headless Chrome) by default, safari-browser for logins, risky sites, shared work and captures you hand to someone else.",
   "owner": {
     "name": "Che Cheng",
     "email": "che@example.com"
   },
-  "homepage": "https://github.com/OptimalBrowser/optimal-browser",
-  "plugins": []
+  "plugins": [
+    {
+      "name": "agent-browser",
+      "description": "Headless Chrome automation CLI for AI agents, by Vercel Labs. The default choice for public pages.",
+      "source": {
+        "source": "github",
+        "repo": "vercel-labs/agent-browser"
+      },
+      "strict": false,
+      "skills": [
+        "./skills/agent-browser"
+      ],
+      "homepage": "https://agent-browser.dev"
+    },
+    {
+      "name": "safari-browser",
+      "description": "Automates your own Safari on macOS. For logins, risky sites, pages you work on together, and captures you hand to someone else.",
+      "source": {
+        "source": "git-subdir",
+        "url": "PsychQuant/psychquant-claude-plugins",
+        "path": "plugins/safari-browser"
+      },
+      "homepage": "https://github.com/PsychQuant/safari-browser"
+    }
+  ]
 }

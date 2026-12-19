@@ -1,121 +1,84 @@
 # optimal-browser
 
-> **Browser-layer harness for AI agents.** Declarative backend metadata + context-aware routing across native Safari, Chromium (Puppeteer), and Playwright. Pick the right browser for the job — instead of forcing one tool to do everything.
+> **Which browser should an AI agent use for this task?** One entry point for two tools that are good at different things: [agent-browser](https://github.com/vercel-labs/agent-browser) (headless Chrome) and [safari-browser](https://github.com/PsychQuant/safari-browser) (your own Safari on a Mac).
 
 [![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](LICENSE)
-[![Status: Early](https://img.shields.io/badge/Status-Early%20%2F%20WIP-orange.svg)](#current-status)
+[![Status: Early](https://img.shields.io/badge/Status-Early%20%2F%20WIP-orange.svg)](#status)
 
----
+## The problem
 
-## The Problem
+Each tool tells the agent to pick that tool. The agent-browser skill, for example, asks to be preferred over other browser automation and lists "login to a site" among its triggers. An agent with both installed needs a rule that belongs to neither.
 
-A general-purpose AI agent that automates browsers needs to handle three very different scenarios:
-
-| Scenario | Best tool | Why |
+| | agent-browser | safari-browser |
 |---|---|---|
-| Logged-in production task (Apple ID, banking, social) | **Native Safari** | Real session, Keychain integration, undetectable to bot defense |
-| Local dev iteration / Shiny / dashboard testing | **Chromium (Puppeteer)** | Fast, deterministic, rich DevTools |
-| CI / Linux / cross-browser / fixture-based tests | **Playwright** | Headless, codegen, trace viewer, cross-OS |
+| Browser | Its own Chrome, controlled over the Chrome DevTools Protocol | The Safari you already use |
+| Window | None by default | Visible; you can watch and take over |
+| Login | Starts signed out | Uses your existing sessions |
+| What the site sees | A browser that calls itself `HeadlessChrome` and sets `navigator.webdriver` | Your normal Safari |
+| Runs on | macOS, Linux, Windows | macOS |
 
-No single backend wins. Forcing Puppeteer to authenticate against bot-defended sites loses every time. Forcing native Safari into a Linux CI runner is impossible. **The job is selection, not unification.**
+## The rule
 
-Most "browser automation" frameworks pretend the choice doesn't exist. `optimal-browser` makes it explicit.
+**Start in agent-browser. Start in safari-browser when any of these four holds:**
 
-## What This Is
-
-A Claude Code plugin marketplace that hosts:
-
-1. **Backend plugins** — thin shells over each browser automation tool (`safari-browser`, `chrome-browser`, `playwright-browser`)
-2. **A decision advisor** — the `optimal-browser` skill, which encodes the routing logic
-3. **A frontmatter convention** — playbook skills declare their required backend via `backend:` metadata, so the harness picks correctly without runtime inference
-
-## The Decision Tree
+1. The task needs a login or your existing session.
+2. The site is risky for automated traffic: journal publishers and the databases that host their articles, banks and payment services, social media, or a site known to refuse headless visits. Reading counts, not only downloading. Do not try headless first; the attempt is the risk.
+3. You look at the page with the agent, take over, or ask for changes as you go.
+4. The screenshot or PDF goes to someone else or is kept as a record.
 
 ```text
 Task arrives
     │
-    ├─ Needs your real logged-in session? ─────────────→ safari (macOS only)
-    │   (Apple ID, iCloud, Sign in with Apple, banks)
-    │
-    ├─ Target site has aggressive bot defense? ────────→ safari
-    │   (Cloudflare BM, PerimeterX, DataDome)
-    │
-    ├─ Needs to run on Linux / CI / cross-OS? ─────────→ playwright
-    │
-    ├─ Needs deterministic test fixtures? ─────────────→ playwright
-    │   (regression tests, snapshot tests)
-    │
-    ├─ Needs DevTools / trace viewer / codegen? ───────→ playwright
-    │
-    ├─ Local dev iteration / Shiny / dashboard? ───────→ chrome (agent-browser)
-    │
-    └─ Default ───────────────────────────────────────→ chrome (agent-browser)
+    ├─ Does any of the four conditions hold? ── yes ─→ safari-browser
+    │                                                  (no Mac? stop and tell the user)
+    └─ no ─→ agent-browser
+                 │
+                 └─ Did the site refuse? ────── yes ─→ safari-browser, no headless retry
+                    (401, 403, 429, human check, login page)
 ```
 
-This tree lives in code (the `optimal-browser` advisor skill) and accumulates real-world cases over time — which sites trigger anti-bot, which OAuth flows require Safari, which CI patterns need Playwright.
+Check for a refusal yourself: `agent-browser open` reports success even when the site answers 403 or 429 (measured on 0.29.1 and 0.45.1).
 
-## Conceptual Foundation: Harness Engineering
+This is the short version. The full text, with what does not count under each condition, is the "When to Use" section of the [safari-browser skill](https://github.com/PsychQuant/psychquant-claude-plugins/blob/main/plugins/safari-browser/skills/safari-browser/SKILL.md). If the two differ, that one is right.
 
-`optimal-browser` is one slice of a broader practice called **Harness Engineering** — the discipline of building the environment an AI agent operates inside so that a fixed model produces reliable engineering output.
+**Tests you keep and rerun** are a different job. Write those in [Playwright](https://playwright.dev); this rule is about an agent doing a task now.
 
-References:
+## What is in this repository
 
-- [OpenAI: Harness engineering — leveraging Codex in an agent-first world](https://openai.com/index/harness-engineering/)
-- [Anthropic: Effective harnesses for long-running agents](https://www.anthropic.com/engineering/effective-harnesses-for-long-running-agents)
-- [Anthropic: Harness design for long-running application development](https://www.anthropic.com/engineering/harness-design-long-running-apps)
+A Claude Code plugin marketplace that lists the two plugins where their authors publish them. Nothing is copied or wrapped here, so updates come straight from each project.
 
-In that vocabulary, `optimal-browser` is the **scope subsystem** at the browser layer: it constrains which tool a playbook runs through, so the agent doesn't try to brute-force Puppeteer at a Cloudflare-defended site and burn an hour.
+| Plugin | Comes from |
+|---|---|
+| `agent-browser` | `vercel-labs/agent-browser` |
+| `safari-browser` | `PsychQuant/psychquant-claude-plugins`, folder `plugins/safari-browser` |
 
-## Current Status
-
-**Early / WIP.** This marketplace is being assembled incrementally:
-
-- [ ] Migrate `safari-browser` plugin from upstream marketplace
-- [ ] Author `optimal-browser` advisor skill (decision tree)
-- [ ] Add `chrome-browser` plugin (thin wrapper over `agent-browser`)
-- [ ] Add `playwright-browser` plugin (thin wrapper)
-- [ ] Public `backend:` frontmatter convention for playbook skills
-- [ ] CONTRIBUTING guide for adding a new backend
-- [ ] First public release tag
-
-See the [roadmap discussion](#roadmap) below.
-
-## Install (placeholder)
-
-Not yet published. When ready:
+## Install
 
 ```bash
 claude plugin marketplace add OptimalBrowser/optimal-browser
-claude plugin install optimal-browser@optimal-browser
+claude plugin install agent-browser@optimal-browser
+claude plugin install safari-browser@optimal-browser    # Mac only
 ```
 
-## Roadmap
+Each plugin also needs its command-line tool; see the project's own page. If you already installed either plugin from another marketplace, keep that one and skip it here.
 
-| Phase | What | Status |
-|---|---|---|
-| 1 | Marketplace skeleton + `optimal-browser` advisor skill | in progress |
-| 2 | Migrate `safari-browser` into the marketplace | planned |
-| 3 | Wrap `agent-browser` as `chrome-browser` plugin | planned |
-| 4 | Add `playwright-browser` plugin | planned |
-| 5 | `backend:` frontmatter convention enforced across plugins | planned |
-| 6 | First public release + documentation site | planned |
+## Status
 
-## Why Not One Backend To Rule Them All?
+Early. What exists today is the marketplace and the rule above.
 
-That's the question every general-purpose framework (Playwright, Puppeteer, Selenium) has implicitly answered "yes" to. They've succeeded for QA / CI / deterministic test use cases, but failed for authenticated daily-driver automation against modern bot defense. The trade-off they made (clean profile + WebDriver protocol) is precisely what makes them detectable.
+- [x] Marketplace that points to both plugins
+- [ ] An `optimal-browser` skill that holds the rule, so it no longer lives inside safari-browser
+- [ ] Move the `safari-browser` repository into this organization
+- [ ] A record of which sites refused headless visits, with dates
 
-`optimal-browser`'s answer is "no" — different jobs, different tools, intelligent selection. The cost is more plugins. The benefit is each plugin can do its one job extremely well.
+## Where the idea comes from
 
-## Contributing
+Choosing the agent's tools for it, instead of leaving the choice to each tool, is part of what is called harness engineering:
 
-Coming soon — once the marketplace is past Phase 2, a `CONTRIBUTING.md` will document how to:
-
-- Add a new backend plugin (e.g., a Firefox adapter)
-- Extend the decision tree with new routing rules
-- Add a site-specific playbook with explicit `backend:` declaration
-
-In the meantime, open an issue if you've hit a routing case the tree doesn't cover.
+- [OpenAI: Harness engineering](https://openai.com/index/harness-engineering/)
+- [Anthropic: Effective harnesses for long-running agents](https://www.anthropic.com/engineering/effective-harnesses-for-long-running-agents)
+- [Anthropic: Harness design for long-running application development](https://www.anthropic.com/engineering/harness-design-long-running-apps)
 
 ## License
 
-[MIT](LICENSE) © 2026 Che Cheng
+[MIT](LICENSE) © 2026 Che Cheng. agent-browser and safari-browser have their own licenses.
