@@ -1,0 +1,7 @@
+{
+  "name": "optimal-browser",
+  "description": "Checks the risk of a site before an AI agent opens it, then picks the browser: headless agent-browser for sites judged low risk, safari-browser otherwise.",
+  "version": "0.1.0",
+  "author": { "name": "Che Cheng" },
+  "license": "MIT"
+}

@@ -1,15 +1,21 @@
 {
   "$schema": "https://anthropic.com/claude-code/marketplace.schema.json",
   "name": "optimal-browser",
-  "description": "One entry point for browser automation by AI agents: agent-browser (headless Chrome) by default, safari-browser for logins, risky sites, shared work and captures you hand to someone else.",
+  "description": "Checks the risk of a site before an AI agent opens it, then picks the browser: headless agent-browser for low risk, your own Safari otherwise.",
   "owner": {
     "name": "Che Cheng",
     "email": "che@example.com"
   },
   "plugins": [
     {
+      "name": "optimal-browser",
+      "description": "Checks the risk of a site before opening it and picks the browser.",
+      "version": "0.1.0",
+      "source": "./plugins/optimal-browser"
+    },
+    {
       "name": "agent-browser",
-      "description": "Headless Chrome automation CLI for AI agents, by Vercel Labs. The default choice for public pages.",
+      "description": "Headless Chrome automation CLI for AI agents, by Vercel Labs. For sites judged low risk.",
       "source": {
         "source": "github",
         "repo": "vercel-labs/agent-browser"
