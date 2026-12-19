@@ -85,7 +85,7 @@ See the [roadmap discussion](#roadmap) below.
 Not yet published. When ready:
 
 ```bash
-claude plugin marketplace add optimal-browser/optimal-browser
+claude plugin marketplace add OptimalBrowser/optimal-browser
 claude plugin install optimal-browser@optimal-browser
 ```
 
