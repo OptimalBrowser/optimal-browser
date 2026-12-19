@@ -1,0 +1,11 @@
+{
+  "$schema": "https://anthropic.com/claude-code/marketplace.schema.json",
+  "name": "optimal-browser",
+  "description": "Browser-layer harness for AI agents — declarative backend metadata + context-aware routing across native Safari, Chromium (Puppeteer), and Playwright. Pick the right browser for the job, instead of forcing one tool to do everything.",
+  "owner": {
+    "name": "Che Cheng",
+    "email": "che@example.com"
+  },
+  "homepage": "https://github.com/optimal-browser/optimal-browser",
+  "plugins": []
+}

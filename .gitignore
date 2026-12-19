@@ -1,0 +1,29 @@
+# macOS
+.DS_Store
+.AppleDouble
+.LSOverride
+._*
+
+# Editors
+.idea/
+.vscode/
+*.swp
+*.swo
+*~
+
+# Local env / secrets
+.env
+.env.local
+.env.*.local
+
+# Node (in case any plugin uses it)
+node_modules/
+npm-debug.log*
+
+# Build artifacts
+dist/
+build/
+*.log
+
+# Claude Code local state
+.claude/settings.local.json
