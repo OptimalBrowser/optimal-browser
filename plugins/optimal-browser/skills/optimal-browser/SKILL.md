@@ -114,3 +114,30 @@ No lookup is needed to read up to 10 pages of these, and only these: an app on t
 - **Status 401, 403 or 429, a human check, or a login page in place of the content means the site check was wrong.** Stop headless visits to that host and do not change the user agent to hide them. Then go through row 1 again. Continue in safari-browser only if you can say who runs the site and row 1 does not hold; otherwise stop. After a 429, wait a few minutes first. Tell the user in either case.
 
 safari-browser runs only on a Mac. When Safari has more than one profile, name the user's own with `--profile`; another profile may be another person's. Where safari-browser cannot run and a row calls for it, stop and tell the user; do not fall back to headless.
+
+## Safari comes with Orca
+
+When a row says safari-browser and [Orca](https://github.com/stablyai/orca) is installed (`command -v orca`), treat the two as one setup. **safari-browser does the work; Orca covers one thing it cannot always see.** Orca does not replace it: Orca sees only the tab in front of each window, runs no JavaScript, and has to look up every field in the accessibility tree.
+
+**Use Orca only for a page's own message box** (`confirm` or `alert`) that safari-browser cannot read or press ([safari-browser#326](https://github.com/PsychQuant/safari-browser/issues/326)). Suspect one when a command on the tab hangs, or when `dialog list` finds nothing or says a window could not be inspected.
+
+1. **Send nothing more to that tab, and stop any script that does.** JavaScript sent while the box is open waits, then runs the moment the box closes. A page load waiting like that has cancelled the save that the box was confirming.
+2. **Read the box.** Safari and Orca use the same window id; take it from `safari-browser documents --json`.
+
+   ```bash
+   orca computer get-app-state --app com.apple.Safari --window-id <id> --max-elements 12 --no-screenshot --json
+   ```
+
+   `result.snapshot.treeText` shows the site the box came from, its message and its buttons. If no box is there, the tab may be behind another one: ask the user to look.
+3. **Decide as if safari-browser had read it.** Press only when the site, the message and all the buttons are what you expect from the action you just took, and the user has approved that action. For anything else, an error message with a single button included, show the user the text and wait. Being able to press a button is not permission to press it.
+4. **Press it by its number** in the tree you just read. Never add `--restore-window`, which takes over the user's screen.
+
+   ```bash
+   orca computer click --app com.apple.Safari --window-id <id> --element-index <n> --no-screenshot --json
+   ```
+
+5. **Read the page again with safari-browser** and check that the action really happened. A closed box proves nothing.
+
+Without Orca, ask the user to press the button.
+
+Tried on 2026-12-21 with safari-browser 2.9.0, Orca 1.4.316 and macOS 27.4: one `confirm` box read and pressed, one `alert` box read. Print and save panels were not tried.

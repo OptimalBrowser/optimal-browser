@@ -38,6 +38,8 @@ It goes through these rows in order:
 
 The full text is the [`optimal-browser` skill](plugins/optimal-browser/skills/optimal-browser/SKILL.md) in this repository. It triggers before a page is opened, whichever tool the agent was about to use.
 
+**Safari comes with [Orca](https://github.com/stablyai/orca)**, if you have it. safari-browser does the work; Orca reads and presses the message boxes of a page (`confirm`, `alert`) when safari-browser cannot see them. It does not widen what the agent may press.
+
 **Tests you keep and rerun** are a different job. Write those in [Playwright](https://playwright.dev); this rule is about an agent doing a task now.
 
 ## What is in this repository
@@ -67,6 +69,7 @@ Early. The rule was tested by giving it to fresh AI readers with 19 made-up situ
 
 - [x] Marketplace that points to both plugins
 - [x] An `optimal-browser` skill that holds the rule
+- [x] Orca as the companion of safari-browser for message boxes (tried on two boxes, 2026-12-21)
 - [ ] Move the `safari-browser` repository into this organization
 - [ ] A record of which sites refused headless visits, with dates
 

@@ -10,7 +10,7 @@
     {
       "name": "optimal-browser",
       "description": "Checks the risk of a site before opening it and picks the browser.",
-      "version": "0.1.0",
+      "version": "0.2.0",
       "source": "./plugins/optimal-browser"
     },
     {
